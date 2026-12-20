@@ -1,0 +1,26 @@
+{
+  "name": "WaveDeck — Smart Media Player",
+  "short_name": "WaveDeck",
+  "description": "Paste or share any YouTube, Vimeo, SoundCloud, direct media URL, or local file and play it with smart controls.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090a10",
+  "theme_color": "#7c5cff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

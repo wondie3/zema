@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://w3.org" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="zemaBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F7EFE1"/>
+    </linearGradient>
+    <linearGradient id="zemaWave" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8820A"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#zemaBg)" stroke="#E6D8C3" stroke-width="2"/>
+  <path d="M18 19H46L20 45H46" stroke="url(#zemaWave)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 32H21L24 26L28 38L32 23L36 41L40 28L43 32H50" stroke="url(#zemaWave)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

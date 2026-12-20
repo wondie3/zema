@@ -1,0 +1,388 @@
+/* ==========================================================================
+   WaveDeck — "Blossom Glass" design layer
+   Extracted from the Stitch exports (Smart Player + Equalizer screens).
+
+   This file owns: design tokens (light + dark), typography, ambient light,
+   and every frosted-glass surface (header, dock, stage frame, drawer, EQ,
+   modals, toasts). Layout and component geometry live in index.css.
+   Load order (main.tsx): glass.css  ->  index.css
+   ========================================================================== */
+
+/* ---------- Tokens: light ("Blossom") — default ---------- */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* brand accents */
+  --gold: #d4af37;
+  --rose: #de699e;
+
+  /* material-style roles */
+  --primary: #7a5400;
+  --on-primary: #ffffff;
+  --primary-container: #9a6b00;
+  --on-primary-container: #fffaf9;
+  --secondary: #a0376a;
+  --secondary-container: #fe83b9;
+  --error: #ba1a1a;
+
+  --bg: #fef8fa;
+  --surface-lowest: #ffffff;
+  --surface-low: #f8f2f4;
+  --surface: #f2ecee;
+  --surface-high: #ece7e9;
+  --surface-highest: #e7e1e3;
+
+  --on-surface: #1d1b1d;
+  --on-variant: #504536;
+  --outline: #827564;
+  --outline-variant: #d4c4b0;
+
+  /* translucent surfaces */
+  --glass-header: rgba(255, 255, 255, 0.8);
+  --glass-dock: rgba(255, 255, 255, 0.85);
+  --glass-panel: rgba(255, 255, 255, 0.9);
+  --glass-chip: rgba(255, 255, 255, 0.8);
+  --field: rgba(242, 236, 238, 0.9);
+  --row: rgba(242, 236, 238, 0.75);
+
+  /* hairlines (outline-variant @ 60 / 50 / 40 %) */
+  --border: rgba(212, 196, 176, 0.6);
+  --border-soft: rgba(212, 196, 176, 0.5);
+  --border-faint: rgba(212, 196, 176, 0.4);
+  --gold-border: rgba(212, 175, 55, 0.4);
+
+  /* light + shadow */
+  --inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-header: 0 12px 36px rgba(122, 84, 0, 0.08), var(--inset-top);
+  --shadow-dock: 0 20px 50px rgba(80, 69, 54, 0.12), var(--inset-top);
+  --shadow-stage: 0 24px 64px rgba(80, 69, 54, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-panel: 0 24px 80px rgba(80, 69, 54, 0.22), var(--inset-top);
+  --shadow-card: 0 12px 32px rgba(80, 69, 54, 0.12);
+  --glow-button: 0 6px 24px rgba(154, 107, 0, 0.4);
+  --glow-button-sm: 0 4px 16px rgba(154, 107, 0, 0.3);
+  --glow-dot: 0 0 10px rgba(212, 175, 55, 0.9);
+  --glow-thumb: 0 0 10px rgba(212, 175, 55, 0.75);
+  --glow-fill: 0 0 10px rgba(212, 175, 55, 0.6);
+
+  --ambient-rose: rgba(222, 105, 158, 0.2);
+  --ambient-gold: rgba(212, 175, 55, 0.2);
+  --bleed-opacity: 0.8;
+  --scrim: rgba(29, 27, 29, 0.2);
+  --toast-bg: rgba(29, 27, 29, 0.92);
+  --toast-fg: #fef8fa;
+}
+
+/* ---------- Tokens: dark (Stitch dark palette) ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --primary: #f7bd56;
+  --on-primary: #432c00;
+  --primary-container: #9a6b00;
+  --on-primary-container: #fffaf9;
+  --secondary: #ffb0ce;
+  --secondary-container: #821d52;
+  --error: #ffb4ab;
+
+  --bg: #141314;
+  --surface-lowest: #0f0e0f;
+  --surface-low: #1d1b1d;
+  --surface: #211f21;
+  --surface-high: #2b292b;
+  --surface-highest: #363436;
+
+  --on-surface: #e7e1e3;
+  --on-variant: #d4c4b0;
+  --outline: #9c8f7d;
+  --outline-variant: #504536;
+
+  --glass-header: rgba(29, 27, 29, 0.78);
+  --glass-dock: rgba(29, 27, 29, 0.82);
+  --glass-panel: rgba(23, 21, 23, 0.9);
+  --glass-chip: rgba(15, 14, 15, 0.72);
+  --field: rgba(33, 31, 33, 0.9);
+  --row: rgba(43, 41, 43, 0.6);
+
+  --border: rgba(80, 69, 54, 0.8);
+  --border-soft: rgba(80, 69, 54, 0.65);
+  --border-faint: rgba(80, 69, 54, 0.5);
+  --gold-border: rgba(212, 175, 55, 0.45);
+
+  --inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-header: 0 12px 36px rgba(0, 0, 0, 0.45), var(--inset-top);
+  --shadow-dock: 0 20px 50px rgba(0, 0, 0, 0.5), var(--inset-top);
+  --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-panel: 0 24px 80px rgba(0, 0, 0, 0.65), var(--inset-top);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glow-button: 0 6px 24px rgba(212, 175, 55, 0.28);
+  --glow-button-sm: 0 4px 16px rgba(212, 175, 55, 0.22);
+
+  --ambient-rose: rgba(222, 105, 158, 0.14);
+  --ambient-gold: rgba(212, 175, 55, 0.12);
+  --bleed-opacity: 0.55;
+  --scrim: rgba(0, 0, 0, 0.5);
+  --toast-bg: rgba(231, 225, 227, 0.95);
+  --toast-fg: #141314;
+}
+
+/* ---------- Tokens: shape, type, motion ---------- */
+:root {
+  --r-sm: 6px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --r-full: 9999px;
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --blur: blur(24px) saturate(140%);
+  --blur-sm: blur(12px);
+
+  --t-state: 120ms ease-out;
+  --t-overlay: 280ms cubic-bezier(0.2, 0, 0, 1);
+  --t-drawer: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base ---------- */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* every number in the UI stays optically steady */
+.time-label,
+.pill-btn,
+.pill-badge,
+.count-badge,
+.tab-count,
+.mini-position,
+.track-row-meta,
+.np-badges,
+.sleep-status-box,
+.muted-count,
+.eq-db,
+.eq-freq,
+.eq-preamp-val,
+.drawer-heading span {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ambient light (backlight bleed) ---------- */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: none;
+}
+
+.ambient-glow::before,
+.ambient-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+}
+
+.ambient-glow::before {
+  width: 960px;
+  height: 540px;
+  background: var(--ambient-rose);
+  filter: blur(130px);
+  transform: translate(-50%, -50%);
+}
+
+.ambient-glow::after {
+  width: 620px;
+  height: 360px;
+  background: var(--ambient-gold);
+  filter: blur(110px);
+  top: 45%;
+  left: 55%;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Frosted-glass surfaces ---------- */
+.top-bar,
+.transport-bar,
+.now-playing-card,
+.side-panel,
+.eq-panel,
+.modal-card,
+.stage-meta-overlay,
+.eq-strip,
+.toast {
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+.top-bar {
+  background: var(--glass-header);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-header);
+}
+
+.transport-bar {
+  background: var(--glass-dock);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-dock);
+}
+
+.now-playing-card {
+  background: var(--glass-header);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card), var(--inset-top);
+}
+
+.side-panel,
+.eq-panel {
+  background: var(--glass-panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+}
+
+.modal-card {
+  background: var(--glass-panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+}
+
+.drawer-backdrop,
+.eq-backdrop,
+.modal-backdrop {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.toast {
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Stage: edge-lighting bleed + frame ---------- */
+.stage-bleed {
+  position: absolute;
+  inset: -12px;
+  border-radius: var(--r-xl);
+  background: linear-gradient(to top right, rgba(212, 175, 55, 0.35), transparent 50%, rgba(222, 105, 158, 0.35));
+  filter: blur(32px);
+  opacity: var(--bleed-opacity);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.stage-viewport {
+  background: var(--surface-lowest);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-stage);
+}
+
+.stage-viewport.is-playing {
+  border-color: var(--gold-border);
+}
+
+.stage-meta-overlay,
+.eq-strip {
+  background: var(--glass-chip);
+  border: 1px solid var(--border);
+}
+
+.stage-meta-overlay {
+  box-shadow: var(--shadow-card);
+}
+
+.stage-dot {
+  background: var(--gold);
+  box-shadow: var(--glow-dot);
+}
+
+/* ---------- Primary "gold" button treatment (reused) ---------- */
+.btn-primary,
+.url-action-btn.primary,
+.play-primary-btn,
+.eq-power.on,
+.panel-tab.active,
+.count-badge,
+.eq-preset.active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1px solid var(--gold-border);
+}
+
+.btn-primary,
+.url-action-btn.primary {
+  box-shadow: var(--glow-button-sm);
+}
+
+.play-primary-btn {
+  box-shadow: var(--glow-button);
+}
+
+/* ---------- Gradient accents ---------- */
+.scrubber-progress,
+.eq-bar-fill,
+.range-fill--accent {
+  background: linear-gradient(to right, var(--gold), var(--rose));
+  box-shadow: var(--glow-fill);
+}
+
+.eq-bar-fill {
+  background: linear-gradient(to top, var(--gold), var(--rose));
+}
+
+.brand-logo {
+  background: var(--surface-low);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.3);
+}
+
+/* ---------- Fallbacks & motion ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top-bar,
+  .transport-bar,
+  .now-playing-card,
+  .side-panel,
+  .eq-panel,
+  .modal-card {
+    background: var(--surface-lowest);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
