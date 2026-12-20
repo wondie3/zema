@@ -866,22 +866,7 @@ export function App() {
       {/* Top Header & Smart URL Paste Bar */}
       <header className="top-bar">
         <div className="brand">
-          <div className="brand-logo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M3 12V12.01M7 8V16M11 5V19M15 8V16M19 10V14M21 12V12.01"
-                stroke="url(#wd-logo-grad)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <defs>
-                <linearGradient id="wd-logo-grad" x1="3" y1="12" x2="21" y2="12" gradientUnits="userSpaceOnUse">
-                  <stop style={{ stopColor: 'var(--primary-container)' }} />
-                  <stop offset="1" style={{ stopColor: 'var(--rose)' }} />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
+          <div className="brand-logo"><img src="/zema-icon.png" alt="Zema logo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} /></div>
           <div className="brand-text">
             <span className="brand-name">Zema</span>
             <span className="brand-tag">Smart Player</span>
