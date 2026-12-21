@@ -154,39 +154,6 @@ export function App() {
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
 
-  // Keep background playback alive on mobile when switching to another app (e.g., Telegram)
-  const wasPlayingBeforeHideRef = useRef(false);
-  useEffect(() => {
-    const onVisChange = () => {
-      if (document.hidden) {
-        if (isPlaying && currentTrack) {
-          wasPlayingBeforeHideRef.current = true;
-          if ('mediaSession' in navigator) {
-            navigator.mediaSession.playbackState = 'playing';
-          }
-          // Re-assert play right after mobile OS auto-pauses the hidden video frame on app switch
-          window.setTimeout(() => {
-            if (document.hidden && wasPlayingBeforeHideRef.current) {
-              engineRef.current?.play();
-            }
-          }, 180);
-          window.setTimeout(() => {
-            if (document.hidden && wasPlayingBeforeHideRef.current) {
-              engineRef.current?.play();
-            }
-          }, 600);
-        }
-      } else if (wasPlayingBeforeHideRef.current && currentTrack) {
-        wasPlayingBeforeHideRef.current = false;
-        window.setTimeout(() => {
-          engineRef.current?.play();
-        }, 200);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisChange);
-    return () => document.removeEventListener('visibilitychange', onVisChange);
-  }, [isPlaying, currentTrack]);
-
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
     if (track.resolvedFromSpotify) return; // keep Spotify's title / cover
