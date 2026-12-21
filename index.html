@@ -1,45 +1,52 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google-site-verification" content="_xHHGhQhPBfzQe54isAlAuW_V5IUgsfZEvKLgMo64g8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <title>Zema — Smart Web Media Player & Synced Lyrics Deck</title>
+    <meta
+      name="description"
+      content="Zema is a glassmorphic, ad-free smart web media player and installable PWA supporting YouTube, Spotify, Vimeo, SoundCloud, and local media with real-time synced lyrics, audio-first mode, and an 8-band equalizer."
+    />
+    <meta
+      name="keywords"
+      content="Zema, smart media player, web music player, synced lyrics, LRCLIB, YouTube audio player, Spotify web player, glassmorphic music app, PWA media player"
+    />
+    <meta name="author" content="Wondatir Hunegnaw" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://zema-chi.vercel.app/" />
+    <link rel="icon" type="image/jpeg" href="/zema-icon.jpg" />
+    <link rel="apple-touch-icon" href="/zema-icon.jpg" />
 
-<head>
-  <meta name="google-site-verification" content="_xHHGhQhPBfzQe54isAlAuW_V5IUgsfZEvKLgMo64g8" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0e0c0a" />
-  <title>Zema � Smart Web Media Player & Synced Lyrics Deck</title>
-  <meta name="description"
-    content="Zema is a glassmorphic, ad-free smart web media player and installable PWA supporting YouTube, Spotify, Vimeo, SoundCloud, and local media with real-time synced lyrics, audio-first mode, and an 8-band equalizer." />
-  <meta name="keywords"
-    content="Zema, smart media player, web music player, synced lyrics, LRCLIB, YouTube audio player, Spotify web player, glassmorphic music app, PWA media player" />
-  <meta name="author" content="Wondatir Hunegnaw" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://zema-chi.vercel.app" />
-  <link rel="icon" type="image/jpeg" href="/zema-icon.jpg" />
-  <link rel="apple-touch-icon" href="/zema-icon.jpg" />
+    <!-- Open Graph / Social Sharing Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zema" />
+    <meta property="og:title" content="Zema — Smart Web Media Player & Synced Lyrics Deck" />
+    <meta
+      property="og:description"
+      content="Play YouTube, Spotify, SoundCloud, Vimeo, and local audio/video in one glassmorphic deck with real-time synced lyrics, spinning vinyl mode, and an 8-band equalizer."
+    />
+    <meta property="og:url" content="https://zema-chi.vercel.app/" />
+    <meta property="og:image" content="https://zema-chi.vercel.app/zema-icon.jpg" />
 
-  <!-- Open Graph / Social Sharing Preview -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Zema" />
-  <meta property="og:title" content="Zema � Smart Web Media Player & Synced Lyrics Deck" />
-  <meta property="og:description"
-    content="Play YouTube, Spotify, SoundCloud, Vimeo, and local audio/video in one glassmorphic deck with real-time synced lyrics, spinning vinyl mode, and an 8-band equalizer." />
-  <meta property="og:url" content="https://zema-chi.vercel.app" />
-  <meta property="og:image" content="https://zema-chi.vercel.app/zema-icon.jpg" />
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Zema — Smart Web Media Player" />
+    <meta
+      name="twitter:description"
+      content="Glassmorphic audio-first smart media player with real-time synced lyrics, YouTube & Spotify support, and offline PWA mode."
+    />
+    <meta name="twitter:image" content="https://zema-chi.vercel.app/zema-icon.jpg" />
 
-  <!-- Twitter / X Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Zema � Smart Web Media Player" />
-  <meta name="twitter:description"
-    content="Glassmorphic audio-first smart media player with real-time synced lyrics, YouTube & Spotify support, and offline PWA mode." />
-  <meta name="twitter:image" content="https://zema-chi.vercel.app/zema-icon.jpg" />
-
-  <!-- Structured Data (JSON-LD) -->
-  <script type="application/ld+json">
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Zema � Smart Media Player",
-        "url": "https://zema-chi.vercel.app",
+        "name": "Zema — Smart Media Player",
+        "url": "https://zema-chi.vercel.app/",
         "description": "Glassmorphic smart web media player supporting YouTube, Spotify, Vimeo, SoundCloud, and local media with real-time synced lyrics and an 8-band equalizer.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "All",
@@ -50,14 +57,9 @@
         }
       }
     </script>
-  <script type="module" crossorigin src="/assets/index-COvnXWBe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-BqLVMf2D.css">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script>
-</head>
-
-<body>
-  <div id="root"></div>
-</body>
-
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
