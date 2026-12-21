@@ -459,12 +459,6 @@ export function App() {
       return;
     }
     if (settings.autoPlayNext && queue.length > 0) {
-          handleNext();
-        }
-      })();
-      return;
-    }
-    if (settings.autoPlayNext && queue.length > 0) {
       handleNext();
     }
   }, [
