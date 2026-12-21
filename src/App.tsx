@@ -154,6 +154,23 @@ export function App() {
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
 
+  // Auto-resume playback when returning to Zema on mobile if the OS paused it on app switch
+  const wasPlayingBeforeHideRef = useRef(false);
+  useEffect(() => {
+    const onVisChange = () => {
+      if (document.hidden) {
+        wasPlayingBeforeHideRef.current = isPlaying;
+      } else if (wasPlayingBeforeHideRef.current && currentTrack) {
+        wasPlayingBeforeHideRef.current = false;
+        window.setTimeout(() => {
+          engineRef.current?.play();
+        }, 250);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => document.removeEventListener('visibilitychange', onVisChange);
+  }, [isPlaying, currentTrack]);
+
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
     if (track.resolvedFromSpotify) return; // keep Spotify's title / cover
