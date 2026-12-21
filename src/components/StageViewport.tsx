@@ -525,6 +525,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
             } else if (ev.data === YT.PlayerState.CUED) {
               callbacksRef.current.onPlayStateChange(false);
               syncFromPlayer(ev.target, true);
+              ev.target.playVideo?.();
             } else if (ev.data === YT.PlayerState.ENDED) {
               callbacksRef.current.onPlayStateChange(false);
               // Inside a YouTube playlist, let YouTube auto-advance until the final video finishes
