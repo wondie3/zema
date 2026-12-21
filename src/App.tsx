@@ -418,13 +418,12 @@ export function App() {
     }
     // Autoplay Similar: when the last queued track ends, continue with this song's YouTube Radio Mix
     if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
-      const idx = queue.findIndex((t) => t.id === currentTrack.id);
-      const atEnd = queue.length === 0 || idx === -1 || idx >= queue.length - 1;
+      
       const isYt = currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist';
       const seedId =
         (isYt ? lastSyncedVideoIdRef.current : undefined) ||
         (currentTrack.source === 'youtube' ? currentTrack.providerId : undefined);
-      if (atEnd && isYt && seedId) {
+      if (isYt && seedId) {
         const radio: MediaTrack = {
           id: uid('yt'),
           title: 'Radio Mix',

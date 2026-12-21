@@ -232,7 +232,8 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     const hasValidId = isPlaylist ? Boolean(playlistId) : Boolean(track?.providerId);
 
     if (!track || !isYouTube || !hasValidId) {
-      if (ytPlayerRef.current) {
+      const nextIsYt = track?.source === 'youtube' || track?.source === 'youtube-playlist';
+      if (!nextIsYt && ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
@@ -460,6 +461,30 @@ export const StageViewport: React.FC<StageViewportProps> = ({
       }, 250);
     };
 
+    // Reuse existing YT.Player when switching between YouTube tracks so background tabs keep playing without re-mounting an iframe
+    const existingPlayer = ytPlayerRef.current;
+    if (existingPlayer && typeof existingPlayer.loadVideoById === 'function' && !isPlaylist) {
+      setYtError(null);
+      setYtLoading(false);
+      bindEngine(existingPlayer);
+      startPolling(existingPlayer);
+      try {
+        if (playlistId && typeof existingPlayer.loadPlaylist === 'function') {
+          const startIndex = playlistId.startsWith('RD') ? 1 : 0;
+          existingPlayer.loadPlaylist({ list: playlistId, listType: 'playlist', index: startIndex, startSeconds });
+        } else if (videoId) {
+          existingPlayer.loadVideoById({ videoId, startSeconds });
+        }
+        existingPlayer.playVideo?.();
+        return () => {
+          cancelled = true;
+          window.clearInterval(pollTimer);
+        };
+      } catch {
+        // Fall through to full player creation if reuse fails
+      }
+    }
+
     loadYouTubeIframeApi()
       .then((YT) => {
         if (cancelled || !ytContainerRef.current) return;
@@ -640,7 +665,8 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     return () => {
       cancelled = true;
       window.clearInterval(pollTimer);
-      if (ytPlayerRef.current) {
+      const nextIsYt = track?.source === 'youtube' || track?.source === 'youtube-playlist';
+      if (!nextIsYt && ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
