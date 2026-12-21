@@ -154,31 +154,6 @@ export function App() {
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
 
-  // Silent <audio> Media Session anchor: keeps mobile OS audio focus alive when switching apps (e.g., Chrome -> Telegram)
-  const silentAnchorRef = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => {
-    // Tiny valid silent WAV (0.5s) encoded as data URI
-    const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-    const audio = new Audio(silentWav);
-    audio.loop = true;
-    audio.volume = 0.01;
-    silentAnchorRef.current = audio;
-    return () => {
-      audio.pause();
-      silentAnchorRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const anchor = silentAnchorRef.current;
-    if (!anchor) return;
-    if (isPlaying && currentTrack) {
-      anchor.play().catch(() => undefined);
-    } else {
-      anchor.pause();
-    }
-  }, [isPlaying, currentTrack]);
-
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
     if (track.resolvedFromSpotify) return; // keep Spotify's title / cover
