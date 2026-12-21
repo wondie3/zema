@@ -147,7 +147,7 @@ export function App() {
     lq.setConsumer(async (launchParams) => {
       if (!launchParams.files || launchParams.files.length === 0) return;
       const files = await Promise.all(launchParams.files.map((handle) => handle.getFile()));
-      handleLocalFiles(files);
+      const dt = new DataTransfer(); files.forEach((f) => dt.items.add(f)); handleLocalFiles(dt.files);
     });
   }, []);
 
