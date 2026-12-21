@@ -153,6 +153,7 @@ export function App() {
   }, []);
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
+  const rdIndexRef = useRef<number>(1);
 
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
@@ -449,14 +450,16 @@ export function App() {
             return;
           }
         }
-                // Guaranteed fallback: launch YouTube's native Radio Mix playlist engine (works without external search APIs)
+                // Guaranteed fallback: chain continuously through YouTube's Radio Mix (Song A -> Song B -> Song C...)
         if (seedId && (currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist')) {
+          const nextIdx = currentTrack.playlistId === `RD${seedId}` ? rdIndexRef.current + 1 : 1;
+          rdIndexRef.current = nextIdx;
           const radioMix: MediaTrack = {
             id: uid('ytpl'),
-            title: `${cleanTitle} — Radio Mix`,
+            title: `${cleanTitle} — Radio Mix #${nextIdx}`,
             artist: artist || 'YouTube Radio Mix',
             source: 'youtube-playlist',
-            url: `https://youtube.com{seedId}&list=RD${seedId}`,
+            url: `https://youtube.com{seedId}&list=RD${seedId}&index=${nextIdx}`,
             providerId: seedId,
             playlistId: `RD${seedId}`,
             thumbnail: currentTrack.thumbnail,

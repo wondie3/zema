@@ -590,7 +590,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
             list: playlistId,
             enablejsapi: '1',
             autoplay: '1',
-            ...(playlistId.startsWith('RD') ? { index: '1' } : {}),
+            ...(playlistId.startsWith('RD') ? { index: String(new URL(track.url).searchParams.get('index') || '1') } : {}),
             modestbranding: '1',
             rel: '0',
             playsinline: '1',
