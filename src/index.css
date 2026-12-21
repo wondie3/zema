@@ -3627,3 +3627,51 @@ a:focus-visible {
     padding: 32px 28px;
   }
 }
+
+/* Mobile empty/welcome state ONLY: prevent headline clipping and make URL input prominent */
+@media (max-width: 760px) {
+  .stage-frame .stage-viewport.empty {
+    height: auto;
+    min-height: 340px;
+    padding: 26px 16px;
+    overflow: visible;
+  }
+
+  .stage-viewport.empty .empty-hero {
+    padding: 4px;
+    gap: 12px;
+  }
+
+  .stage-viewport.empty .empty-hero h1 {
+    font-size: clamp(24px, 7vw, 32px);
+    line-height: 1.18;
+  }
+
+  /* Make URL paste bar prominent and full-width on mobile before playback starts */
+  .app-shell:has(.stage-viewport.empty) .url-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    border-radius: var(--r-lg);
+  }
+
+  .app-shell:has(.stage-viewport.empty) .url-input-wrap {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--glass-chip);
+    border-radius: var(--r-md);
+  }
+
+  .app-shell:has(.stage-viewport.empty) .url-bar input {
+    font-size: 15px;
+    width: 100%;
+  }
+
+  .app-shell:has(.stage-viewport.empty) .url-bar > .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+}
