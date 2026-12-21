@@ -3647,30 +3647,25 @@ a:focus-visible {
     line-height: 1.18;
   }
 
-  /* Make URL paste bar prominent and full-width on mobile before playback starts */
+    /* Make URL paste bar prominent and cleanly aligned in 2 rows on mobile before playback starts */
   .app-shell:has(.stage-viewport.empty) .url-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
-    padding: 10px;
+    padding: 10px 12px;
     border-radius: var(--r-lg);
   }
 
-  .app-shell:has(.stage-viewport.empty) .url-input-wrap {
-    grid-column: 1 / -1;
-    min-height: 44px;
-    padding: 0 12px;
-    background: var(--glass-chip);
-    border-radius: var(--r-md);
-  }
-
   .app-shell:has(.stage-viewport.empty) .url-bar input {
+    flex: 1 1 calc(100% - 76px);
+    min-width: 0;
+    min-height: 38px;
     font-size: 15px;
-    width: 100%;
   }
 
-  .app-shell:has(.stage-viewport.empty) .url-bar > .btn {
-    width: 100%;
+  .app-shell:has(.stage-viewport.empty) .url-bar .url-action-btn {
+    flex: 1 1 calc(50% - 4px);
     justify-content: center;
     min-height: 40px;
   }
