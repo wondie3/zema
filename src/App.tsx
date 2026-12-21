@@ -419,7 +419,8 @@ export function App() {
       return;
     }
         // Autoplay Similar: when enabled, resolve a real similar track immediately (ignoring old queue unless Autoplay Similar is OFF)
-    if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
+    const isUserPlaylist = currentTrack?.source === 'youtube-playlist' && Boolean(currentTrack.playlistId) && !currentTrack.playlistId!.startsWith('RD');
+    if (settings.autoplaySimilar && currentTrack && !isUserPlaylist && settings.repeat !== 'all' && !settings.shuffle) {
       const seedId = lastSyncedVideoIdRef.current || currentTrack.providerId || parseMediaInput(currentTrack.url)?.providerId;
       const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();

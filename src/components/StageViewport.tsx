@@ -528,15 +528,22 @@ export const StageViewport: React.FC<StageViewportProps> = ({
               ev.target.playVideo?.();
             } else if (ev.data === YT.PlayerState.ENDED) {
               callbacksRef.current.onPlayStateChange(false);
-              // Inside a YouTube playlist, let YouTube auto-advance until the final video finishes
+              // Inside a YouTube playlist, advance through all items before firing onEnded()
               if (isPlaylist || Boolean(playlistId)) {
                 try {
                   const list = ev.target.getPlaylist?.();
                   const idx = ev.target.getPlaylistIndex?.();
-                  if (Array.isArray(list) && list.length > 1 && idx >= 0 && idx < list.length - 1) {
-                    return;
-                  }
-                  if (settingsRef.current.repeat === 'all' && Array.isArray(list) && list.length > 1) {
+                  if (Array.isArray(list) && list.length > 1) {
+                    if (idx >= 0 && idx < list.length - 1) {
+                      ev.target.nextVideo?.();
+                      return;
+                    }
+                    if (settingsRef.current.repeat === 'all') {
+                      ev.target.playVideoAt?.(0);
+                      return;
+                    }
+                  } else if (playlistId && !playlistId.startsWith('RD')) {
+                    // videoseries playlist before getPlaylist() populates: let YouTube advance natively
                     return;
                   }
                 } catch {
