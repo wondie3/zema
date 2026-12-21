@@ -5,6 +5,7 @@ export interface YTVideoData {
 }
 
 export interface YTPlayer {
+  loadPlaylist?: (playlist: string | string[] | { list: string; listType?: string; index?: number; startSeconds?: number }, index?: number, startSeconds?: number) => void;
   playVideo: () => void;
   pauseVideo: () => void;
   stopVideo: () => void;
