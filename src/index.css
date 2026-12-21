@@ -3670,3 +3670,54 @@ a:focus-visible {
     min-height: 40px;
   }
 }
+
+/* Spinning vinyl disc animation for AudioStage cover art */
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.audio-stage .cover-art {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(217, 119, 6, 0.28);
+  animation: spinVinyl 18s linear infinite;
+  animation-play-state: paused;
+  transition: box-shadow 0.35s ease;
+}
+
+.audio-stage .cover-art.playing {
+  animation-play-state: running;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(217, 119, 6, 0.35), 0 0 0 3px rgba(217, 119, 6, 0.55);
+}
+
+.audio-stage .cover-art::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--surface, #141210);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.audio-stage .cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-stage .cover-art.playing {
+    animation-play-state: paused;
+  }
+}
