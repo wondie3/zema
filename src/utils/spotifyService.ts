@@ -182,6 +182,35 @@ async function searchInvidious(base: string, query: string): Promise<ResolvedYou
  * Tier 1: YouTube Data API (needs VITE_YOUTUBE_API_KEY). Tier 2: public Piped/Invidious instances (best effort).
  * Returns null when nothing usable is found so the caller can fall back to the Spotify embed.
  */
+async function searchYouTubeViaProxy(query: string): Promise<ResolvedYouTube[]> {
+  const target = `https://youtube.com{encodeURIComponent(query)}&sp=EgIQAQ%253D%253D`;
+  const proxies = [
+    `https://allorigins.win{encodeURIComponent(target)}`,
+    `https://corsproxy.io{encodeURIComponent(target)}`,
+  ];
+  for (const proxyUrl of proxies) {
+    try {
+      const res = await fetchWithTimeout(proxyUrl, 4500);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const out: ResolvedYouTube[] = [];
+      const seen = new Set<string>();
+      const re = /"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\].*?"ownerText":\{"runs":\[\{"text":"([^"]+)"\}/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(html)) !== null && out.length < 6) {
+        if (!seen.has(m[1])) {
+          seen.add(m[1]);
+          out.push({ videoId: m[1], title: m[2], channel: m[3] });
+        }
+      }
+      if (out.length > 0) return out;
+    } catch {
+      // try next proxy
+    }
+  }
+  throw new Error('proxy search failed');
+}
+
 export async function resolveYouTubeMatch(query: string, artist?: string): Promise<ResolvedYouTube | null> {
   let candidates: ResolvedYouTube[] = [];
   const key = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_YOUTUBE_API_KEY;
@@ -198,6 +227,7 @@ export async function resolveYouTubeMatch(query: string, artist?: string): Promi
     const attempts = [
       ...PIPED.map((b) => () => searchPiped(b, query)),
       ...INVIDIOUS.map((b) => () => searchInvidious(b, query)),
+      () => searchYouTubeViaProxy(query),
     ];
     try {
       candidates = await Promise.any(attempts.map((fn) => fn()));
