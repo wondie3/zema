@@ -22,6 +22,15 @@ export default defineConfig({
             type: 'image/jpeg',
             purpose: 'any maskable'
           }
+        ],
+        file_handlers: [
+          {
+            action: '/',
+            accept: {
+              'audio/*': ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac'],
+              'video/*': ['.mp4', '.webm', '.mov', '.mkv']
+            }
+          }
         ]
       },
       workbox: {

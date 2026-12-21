@@ -140,6 +140,17 @@ export function App() {
     saveTheme(theme);
   }, [theme]);
 
+  // Handle OS "Open with Zema" file launches via PWA File Handling API
+  useEffect(() => {
+    const lq = (window as unknown as { launchQueue?: { setConsumer: (cb: (params: { files?: Array<{ getFile: () => Promise<File> }> }) => void) => void } }).launchQueue;
+    if (!lq) return;
+    lq.setConsumer(async (launchParams) => {
+      if (!launchParams.files || launchParams.files.length === 0) return;
+      const files = await Promise.all(launchParams.files.map((handle) => handle.getFile()));
+      handleLocalFiles(files);
+    });
+  }, []);
+
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
 
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
