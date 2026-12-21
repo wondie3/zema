@@ -48,7 +48,7 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
 
 export async function fetchSpotifyOEmbed(url: string): Promise<SpotifyOEmbed | null> {
   try {
-    const res = await fetchWithTimeout(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`, 8000);
+    const res = await fetchWithTimeout(`https://open.spotify.com/oembed?url=$${encodeURIComponent(url)}`, 8000);
     if (!res.ok) return null;
     const data = (await res.json()) as {
       title?: string;
@@ -154,7 +154,7 @@ function decodeEntities(s: string): string {
 }
 
 async function searchPiped(base: string, query: string): Promise<ResolvedYouTube[]> {
-  const res = await fetchWithTimeout(`${base}/search?q=${encodeURIComponent(query)}&filter=music_songs`, 5000);
+  const res = await fetchWithTimeout(`${base}/search?q=$${encodeURIComponent(query)}&filter=music_songs`, 5000);
   if (!res.ok) throw new Error(`Piped ${res.status}`);
   const data = (await res.json()) as { items?: { url?: string; title?: string; uploaderName?: string; duration?: number }[] };
   const out: ResolvedYouTube[] = [];
@@ -167,7 +167,7 @@ async function searchPiped(base: string, query: string): Promise<ResolvedYouTube
 }
 
 async function searchInvidious(base: string, query: string): Promise<ResolvedYouTube[]> {
-  const res = await fetchWithTimeout(`${base}/api/v1/search?q=${encodeURIComponent(query)}&type=video`, 5000);
+  const res = await fetchWithTimeout(`${base}/api/v1/search?q=$${encodeURIComponent(query)}&type=video`, 5000);
   if (!res.ok) throw new Error(`Invidious ${res.status}`);
   const data = (await res.json()) as { videoId?: string; title?: string; author?: string; lengthSeconds?: number }[];
   const out = (Array.isArray(data) ? data : [])
@@ -183,10 +183,10 @@ async function searchInvidious(base: string, query: string): Promise<ResolvedYou
  * Returns null when nothing usable is found so the caller can fall back to the Spotify embed.
  */
 async function searchYouTubeViaProxy(query: string): Promise<ResolvedYouTube[]> {
-  const target = `https://youtube.com{encodeURIComponent(query)}&sp=EgIQAQ%253D%253D`;
+  const target = `https://youtube.com${encodeURIComponent(query)}&sp=EgIQAQ%253D%253D`;
   const proxies = [
-    `https://allorigins.win{encodeURIComponent(target)}`,
-    `https://corsproxy.io{encodeURIComponent(target)}`,
+    `https://allorigins.win${encodeURIComponent(target)}`,
+    `https://corsproxy.io${encodeURIComponent(target)}`,
   ];
   for (const proxyUrl of proxies) {
     try {
