@@ -419,9 +419,7 @@ export function App() {
     }
         // Autoplay Similar: when enabled, resolve a real similar track immediately (ignoring old queue unless Autoplay Similar is OFF)
     if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
-      const seedId =
-        lastSyncedVideoIdRef.current ||
-        (currentTrack.source === 'youtube' ? currentTrack.providerId : undefined);
+      const seedId = lastSyncedVideoIdRef.current || currentTrack.providerId || parseMediaInput(currentTrack.url)?.providerId;
       const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
       const queries = artist
