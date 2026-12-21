@@ -232,8 +232,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     const hasValidId = isPlaylist ? Boolean(playlistId) : Boolean(track?.providerId);
 
     if (!track || !isYouTube || !hasValidId) {
-      const nextIsYt = track?.source === 'youtube' || track?.source === 'youtube-playlist';
-      if (!nextIsYt && ytPlayerRef.current) {
+      if (ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
@@ -461,25 +460,6 @@ export const StageViewport: React.FC<StageViewportProps> = ({
       }, 250);
     };
 
-        // Reuse existing YT.Player when switching between single YouTube videos so background tabs keep playing
-    const existingPlayer = ytPlayerRef.current;
-    if (existingPlayer && typeof existingPlayer.loadVideoById === 'function' && !isPlaylist && !playlistId && videoId) {
-      setYtError(null);
-      setYtLoading(false);
-      bindEngine(existingPlayer);
-      startPolling(existingPlayer);
-      try {
-        existingPlayer.loadVideoById({ videoId, startSeconds });
-        existingPlayer.playVideo?.();
-        return () => {
-          cancelled = true;
-          window.clearInterval(pollTimer);
-        };
-      } catch {
-        // Fall through to full player creation if reuse fails
-      }
-    }
-
     loadYouTubeIframeApi()
       .then((YT) => {
         if (cancelled || !ytContainerRef.current) return;
@@ -525,25 +505,17 @@ export const StageViewport: React.FC<StageViewportProps> = ({
             } else if (ev.data === YT.PlayerState.CUED) {
               callbacksRef.current.onPlayStateChange(false);
               syncFromPlayer(ev.target, true);
-              ev.target.playVideo?.();
             } else if (ev.data === YT.PlayerState.ENDED) {
               callbacksRef.current.onPlayStateChange(false);
-              // Inside a YouTube playlist, advance through all items before firing onEnded()
+              // Inside a YouTube playlist, let YouTube auto-advance until the final video finishes
               if (isPlaylist || Boolean(playlistId)) {
                 try {
                   const list = ev.target.getPlaylist?.();
                   const idx = ev.target.getPlaylistIndex?.();
-                  if (Array.isArray(list) && list.length > 1) {
-                    if (idx >= 0 && idx < list.length - 1) {
-                      ev.target.nextVideo?.();
-                      return;
-                    }
-                    if (settingsRef.current.repeat === 'all') {
-                      ev.target.playVideoAt?.(0);
-                      return;
-                    }
-                  } else if (playlistId && !playlistId.startsWith('RD')) {
-                    // videoseries playlist before getPlaylist() populates: let YouTube advance natively
+                  if (Array.isArray(list) && list.length > 1 && idx >= 0 && idx < list.length - 1) {
+                    return;
+                  }
+                  if (settingsRef.current.repeat === 'all' && Array.isArray(list) && list.length > 1) {
                     return;
                   }
                 } catch {
@@ -598,7 +570,6 @@ export const StageViewport: React.FC<StageViewportProps> = ({
             list: playlistId,
             enablejsapi: '1',
             autoplay: '1',
-            ...(playlistId.startsWith('RD') ? { index: String(new URL(track.url).searchParams.get('index') || '1') } : {}),
             modestbranding: '1',
             rel: '0',
             playsinline: '1',
@@ -669,8 +640,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     return () => {
       cancelled = true;
       window.clearInterval(pollTimer);
-      const nextIsYt = track?.source === 'youtube' || track?.source === 'youtube-playlist';
-      if (!nextIsYt && ytPlayerRef.current) {
+      if (ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
