@@ -461,20 +461,15 @@ export const StageViewport: React.FC<StageViewportProps> = ({
       }, 250);
     };
 
-    // Reuse existing YT.Player when switching between YouTube tracks so background tabs keep playing without re-mounting an iframe
+        // Reuse existing YT.Player when switching between single YouTube videos so background tabs keep playing
     const existingPlayer = ytPlayerRef.current;
-    if (existingPlayer && typeof existingPlayer.loadVideoById === 'function' && !isPlaylist) {
+    if (existingPlayer && typeof existingPlayer.loadVideoById === 'function' && !isPlaylist && !playlistId && videoId) {
       setYtError(null);
       setYtLoading(false);
       bindEngine(existingPlayer);
       startPolling(existingPlayer);
       try {
-        if (playlistId && typeof existingPlayer.loadPlaylist === 'function') {
-          const startIndex = playlistId.startsWith('RD') ? 1 : 0;
-          existingPlayer.loadPlaylist({ list: playlistId, listType: 'playlist', index: startIndex, startSeconds });
-        } else if (videoId) {
-          existingPlayer.loadVideoById({ videoId, startSeconds });
-        }
+        existingPlayer.loadVideoById({ videoId, startSeconds });
         existingPlayer.playVideo?.();
         return () => {
           cancelled = true;

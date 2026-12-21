@@ -43,7 +43,8 @@ import type {
   ViewMode,
 } from './types/media';
 import { getDemoTracks } from './utils/demoTracks';
-import { parseSpotifyInput, resolveSpotifyTrack, toSpotifyEmbedFallback } from './utils/spotifyService';
+import { parseSpotifyInput, resolveSpotifyTrack,
+  resolveYouTubeMatch, toSpotifyEmbedFallback } from './utils/spotifyService';
 import { formatTime, parseTimeParam, sanitizeFilename, uid } from './utils/format';
 import {
   buildShareUrl,
@@ -416,32 +417,46 @@ export function App() {
       engineRef.current?.play();
       return;
     }
-    // Autoplay Similar: when the last queued track ends, continue with this song's YouTube Radio Mix
+    // Autoplay Similar: when enabled, resolve a real similar track immediately (ignoring old queue unless Autoplay Similar is OFF)
     if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
-      
-      const isYt = currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist';
       const seedId =
-        (isYt ? lastSyncedVideoIdRef.current : undefined) ||
+        lastSyncedVideoIdRef.current ||
         (currentTrack.source === 'youtube' ? currentTrack.providerId : undefined);
-      if (isYt && seedId) {
-        const radio: MediaTrack = {
-          id: uid('yt'),
-          title: 'Radio Mix',
-          artist: 'YouTube Mix',
-          source: 'youtube',
-          url: `https://www.youtube.com/watch?v=${seedId}&list=RD${seedId}`,
-          providerId: seedId,
-          playlistId: `RD${seedId}`,
-          thumbnail: currentTrack.thumbnail,
-          addedAt: Date.now(),
-          downloadable: false,
-          accentHue: currentTrack.accentHue,
-        };
-        setQueue((prev) => [...prev, radio]);
-        playTrack(radio);
-        pushToast('Autoplay Similar: starting Radio Mix', 'info');
-        return;
-      }
+      const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
+      const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
+      const queries = artist
+        ? [` top songs`, `  similar`, ` mix`]
+        : [` similar songs`, ` mix`];
+
+      void (async () => {
+        pushToast('Autoplay Similar: finding next track…', 'info');
+        for (const q of queries) {
+          const match = await resolveYouTubeMatch(q, artist || undefined);
+          if (match && match.videoId && match.videoId !== seedId) {
+            const similarTrack: MediaTrack = {
+              id: uid('yt'),
+              title: match.title,
+              artist: match.channel || artist || 'YouTube',
+              source: 'youtube',
+              url: `https://youtube.com{match.videoId}`,
+              providerId: match.videoId,
+              thumbnail: `https://ytimg.com{match.videoId}/hqdefault.jpg`,
+              duration: match.duration,
+              addedAt: Date.now(),
+              downloadable: false,
+              accentHue: currentTrack.accentHue,
+            };
+            setQueue((prev) => [...prev, similarTrack]);
+            playTrack(similarTrack);
+            return;
+          }
+        }
+        // Fallback if search fails: advance in queue if available
+        if (settings.autoPlayNext && queue.length > 0) {
+          handleNext();
+        }
+      })();
+      return;
     }
     if (settings.autoPlayNext && queue.length > 0) {
       handleNext();
