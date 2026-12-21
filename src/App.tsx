@@ -417,7 +417,7 @@ export function App() {
       engineRef.current?.play();
       return;
     }
-    // Autoplay Similar: when enabled, resolve a real similar track immediately (ignoring old queue unless Autoplay Similar is OFF)
+        // Autoplay Similar: when enabled, resolve a real similar track immediately (ignoring old queue unless Autoplay Similar is OFF)
     if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
       const seedId =
         lastSyncedVideoIdRef.current ||
@@ -425,8 +425,8 @@ export function App() {
       const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
       const queries = artist
-        ? [` top songs`, `  similar`, ` mix`]
-        : [` similar songs`, ` mix`];
+        ? [`${artist} top songs`, `${cleanTitle} ${artist} similar`, `${artist} mix`]
+        : [`${cleanTitle} similar songs`, `${cleanTitle} mix`];
 
       void (async () => {
         pushToast('Autoplay Similar: finding next track…', 'info');
@@ -453,6 +453,12 @@ export function App() {
         }
         // Fallback if search fails: advance in queue if available
         if (settings.autoPlayNext && queue.length > 0) {
+          handleNext();
+        }
+      })();
+      return;
+    }
+    if (settings.autoPlayNext && queue.length > 0) {
           handleNext();
         }
       })();
