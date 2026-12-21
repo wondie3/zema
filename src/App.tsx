@@ -451,7 +451,25 @@ export function App() {
             return;
           }
         }
-        // Fallback if search fails: advance in queue if available
+                // Guaranteed fallback: launch YouTube's native Radio Mix playlist engine (works without external search APIs)
+        if (seedId && (currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist')) {
+          const radioMix: MediaTrack = {
+            id: uid('ytpl'),
+            title: `${cleanTitle} — Radio Mix`,
+            artist: artist || 'YouTube Radio Mix',
+            source: 'youtube-playlist',
+            url: `https://youtube.com{seedId}&list=RD${seedId}`,
+            providerId: seedId,
+            playlistId: `RD${seedId}`,
+            thumbnail: currentTrack.thumbnail,
+            addedAt: Date.now(),
+            downloadable: false,
+            accentHue: currentTrack.accentHue,
+          };
+          setQueue((prev) => [...prev, radioMix]);
+          playTrack(radioMix);
+          return;
+        }
         if (settings.autoPlayNext && queue.length > 0) {
           handleNext();
         }
