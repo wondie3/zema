@@ -154,17 +154,33 @@ export function App() {
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
 
-  // Auto-resume playback when returning to Zema on mobile if the OS paused it on app switch
+  // Keep background playback alive on mobile when switching to another app (e.g., Telegram)
   const wasPlayingBeforeHideRef = useRef(false);
   useEffect(() => {
     const onVisChange = () => {
       if (document.hidden) {
-        wasPlayingBeforeHideRef.current = isPlaying;
+        if (isPlaying && currentTrack) {
+          wasPlayingBeforeHideRef.current = true;
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'playing';
+          }
+          // Re-assert play right after mobile OS auto-pauses the hidden video frame on app switch
+          window.setTimeout(() => {
+            if (document.hidden && wasPlayingBeforeHideRef.current) {
+              engineRef.current?.play();
+            }
+          }, 180);
+          window.setTimeout(() => {
+            if (document.hidden && wasPlayingBeforeHideRef.current) {
+              engineRef.current?.play();
+            }
+          }, 600);
+        }
       } else if (wasPlayingBeforeHideRef.current && currentTrack) {
         wasPlayingBeforeHideRef.current = false;
         window.setTimeout(() => {
           engineRef.current?.play();
-        }, 250);
+        }, 200);
       }
     };
     document.addEventListener('visibilitychange', onVisChange);
