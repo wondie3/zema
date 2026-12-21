@@ -3616,3 +3616,14 @@ a:focus-visible {
     padding-top: 0;
   }
 }
+
+/* Welcome / empty stage: match wide audio card proportions with generous breathing room */
+@media (min-width: 761px) {
+  .stage-frame:has(.stage-viewport.empty) {
+    width: min(100%, 960px);
+  }
+  .stage-frame .stage-viewport.empty {
+    height: clamp(360px, calc(100cqh - 16px), 560px);
+    padding: 32px 28px;
+  }
+}
