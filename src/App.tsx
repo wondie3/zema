@@ -866,7 +866,7 @@ export function App() {
       {/* Top Header & Smart URL Paste Bar */}
       <header className="top-bar">
         <div className="brand">
-          <div className="brand-logo"><img src="/zema-icon.png" alt="Zema logo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} /></div>
+          <div className="brand-logo"><img src="/zema-icon.jpg" alt="Zema logo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} /></div>
           <div className="brand-text">
             <span className="brand-name">Zema</span>
             <span className="brand-tag">Smart Player</span>
