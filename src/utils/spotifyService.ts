@@ -87,7 +87,7 @@ function scoreCandidate(c: ResolvedYouTube, query: string, artist?: string): num
   let s = 0;
   const t = c.title.toLowerCase();
   const q = query.toLowerCase();
-  if (/-\s*topic$/i.test(c.channel)) s += 5;
+  if (/-\s*topic$/i.test(c.channel)) s += 10;
   if (/\bofficial\b/i.test(c.title)) s += 2;
   if (/\bofficial (audio|music video|video)\b/i.test(c.title)) s += 1;
   if (/vevo$/i.test(c.channel)) s += 2;
@@ -182,7 +182,7 @@ async function searchInvidious(base: string, query: string): Promise<ResolvedYou
  * Tier 1: YouTube Data API (needs VITE_YOUTUBE_API_KEY). Tier 2: public Piped/Invidious instances (best effort).
  * Returns null when nothing usable is found so the caller can fall back to the Spotify embed.
  */
-export async function resolveYouTubeMatch(query: string, artist?: string): Promise<ResolvedYouTube | null> {
+export async function resolveYouTubeMatches(query: string, artist?: string): Promise<ResolvedYouTube[]> {
   let candidates: ResolvedYouTube[] = [];
   const key = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_YOUTUBE_API_KEY;
 
@@ -206,13 +206,18 @@ export async function resolveYouTubeMatch(query: string, artist?: string): Promi
     }
   }
 
-  if (candidates.length === 0) return null;
+  if (candidates.length === 0) return [];
   const ranked = candidates
     .map((c) => ({ c, score: scoreCandidate(c, query, artist) }))
     .sort((a, b) => b.score - a.score);
   // Reject if the best one still looks like a cover / karaoke upload
-  if (ranked[0].score < -3) return null;
-  return ranked[0].c;
+  if (ranked[0].score < -3) return [];
+  return ranked.filter((r) => r.score >= -3).slice(0, 5).map((r) => r.c);
+}
+
+export async function resolveYouTubeMatch(query: string, artist?: string): Promise<ResolvedYouTube | null> {
+  const all = await resolveYouTubeMatches(query, artist);
+  return all[0] ?? null;
 }
 
 /* ---------------------------------------------------------------- Track builders */
@@ -253,7 +258,7 @@ export async function resolveSpotifyTrack(ref: SpotifyRef): Promise<MediaTrack> 
   }
 
   const query = `${meta.artist ? `${meta.artist} ` : ''}${meta.title} official audio`;
-  const match = await resolveYouTubeMatch(query, meta.artist);
+  const matches = await resolveYouTubeMatches(query, meta.artist);`n  const match = matches[0];
   if (!match) {
     return buildSpotifyEmbedTrack(ref, meta, 'No YouTube match — Spotify embed');
   }
@@ -270,6 +275,7 @@ export async function resolveSpotifyTrack(ref: SpotifyRef): Promise<MediaTrack> 
     spotifyUrl: ref.url,
     spotifyEmbedUrl: ref.embedUrl,
     resolvedFromSpotify: true,
+    fallbackVideoIds: matches.slice(1).map((m) => m.videoId),
     playbackNote: 'Playing via YouTube',
     duration: match.duration,
     addedAt: Date.now(),

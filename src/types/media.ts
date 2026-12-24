@@ -54,6 +54,7 @@ export interface MediaTrack {
   playbackNote?: string;
   /** True when audio is resolved from YouTube for a Spotify link */
   resolvedFromSpotify?: boolean;
+  fallbackVideoIds?: string[];
 }
 
 export interface Playlist {
