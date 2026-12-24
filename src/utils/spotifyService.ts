@@ -258,7 +258,8 @@ export async function resolveSpotifyTrack(ref: SpotifyRef): Promise<MediaTrack> 
   }
 
   const query = `${meta.artist ? `${meta.artist} ` : ''}${meta.title} official audio`;
-  const matches = await resolveYouTubeMatches(query, meta.artist);`n  const match = matches[0];
+  const matches = await resolveYouTubeMatches(query, meta.artist);
+  const match = matches[0];
   if (!match) {
     return buildSpotifyEmbedTrack(ref, meta, 'No YouTube match — Spotify embed');
   }
