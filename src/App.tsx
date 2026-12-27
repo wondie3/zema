@@ -43,7 +43,8 @@ import type {
   ViewMode,
 } from './types/media';
 import { getDemoTracks } from './utils/demoTracks';
-import { parseSpotifyInput, resolveSpotifyTrack, toSpotifyEmbedFallback } from './utils/spotifyService';
+import { parseSpotifyInput, resolveSpotifyTrack,
+  resolveYouTubeMatches, toSpotifyEmbedFallback } from './utils/spotifyService';
 import { formatTime, parseTimeParam, sanitizeFilename, uid } from './utils/format';
 import {
   buildShareUrl,

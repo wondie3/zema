@@ -460,6 +460,25 @@ export const StageViewport: React.FC<StageViewportProps> = ({
       }, 250);
     };
 
+    // Reuse existing YT.Player between single YouTube videos so background tabs auto-advance without waiting for tab focus
+    const existingPlayer = ytPlayerRef.current;
+    if (existingPlayer && typeof existingPlayer.loadVideoById === 'function' && !isPlaylist && !playlistId && videoId) {
+      setYtError(null);
+      setYtLoading(false);
+      bindEngine(existingPlayer);
+      startPolling(existingPlayer);
+      try {
+        existingPlayer.loadVideoById({ videoId, startSeconds });
+        existingPlayer.playVideo?.();
+        return () => {
+          cancelled = true;
+          window.clearInterval(pollTimer);
+        };
+      } catch {
+        // fall through to fresh player mount
+      }
+    }
+
     loadYouTubeIframeApi()
       .then((YT) => {
         if (cancelled || !ytContainerRef.current) return;
