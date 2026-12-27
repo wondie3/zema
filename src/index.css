@@ -3721,3 +3721,25 @@ a:focus-visible {
     animation-play-state: paused;
   }
 }
+
+.mobile-bg-tip {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mobile-bg-tip {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: var(--r-md);
+    background: var(--glass-chip, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .mobile-bg-tip strong {
+    color: var(--text-primary);
+  }
+}

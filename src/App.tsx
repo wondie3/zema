@@ -1084,6 +1084,12 @@ export function App() {
             />
             {actionsNode && <div className="stage-footer">{actionsNode}</div>}
           </div>
+                    {/* Mobile-only Background Play Tip */}
+          {currentTrack && (currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist') && (
+            <div className="mobile-bg-tip" role="note">
+              <span>?? <strong>Background play on phone:</strong> Tap <em>Show Video</em> for floating mini-player, or enable <strong>Desktop site</strong> in Chrome&apos;s <code>?</code> menu before switching apps.</span>
+            </div>
+          )}
           {/* Mobile-only View & Smart Controls Strip */}
           {currentTrack && (
             <div className="now-playing-card mobile-only-strip">
