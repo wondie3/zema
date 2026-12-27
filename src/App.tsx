@@ -419,33 +419,36 @@ export function App() {
       engineRef.current?.play();
       return;
     }
-    // Autoplay Similar: when the last queued track ends, continue with this song's YouTube Radio Mix
-    if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
-      const idx = queue.findIndex((t) => t.id === currentTrack.id);
-      const atEnd = queue.length === 0 || idx === -1 || idx >= queue.length - 1;
-      const isYt = currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist';
-      const seedId =
-        (isYt ? lastSyncedVideoIdRef.current : undefined) ||
-        (currentTrack.source === 'youtube' ? currentTrack.providerId : undefined);
-      if (atEnd && isYt && seedId) {
-        const radio: MediaTrack = {
-          id: uid('yt'),
-          title: 'Radio Mix',
-          artist: 'YouTube Mix',
-          source: 'youtube',
-          url: `https://www.youtube.com/watch?v=${seedId}&list=RD${seedId}`,
-          providerId: seedId,
-          playlistId: `RD${seedId}`,
-          thumbnail: currentTrack.thumbnail,
-          addedAt: Date.now(),
-          downloadable: false,
-          accentHue: currentTrack.accentHue,
-        };
-        setQueue((prev) => [...prev, radio]);
-        playTrack(radio);
-        pushToast('Autoplay Similar: starting Radio Mix', 'info');
-        return;
-      }
+    const isUserPlaylist = currentTrack?.source === 'youtube-playlist' && Boolean(currentTrack.playlistId) && !currentTrack.playlistId!.startsWith('RD');
+    if (settings.autoplaySimilar && currentTrack && !isUserPlaylist && settings.repeat !== 'all' && !settings.shuffle) {
+      const seedId = lastSyncedVideoIdRef.current || currentTrack.providerId || parseMediaInput(currentTrack.url)?.providerId;
+      const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
+      const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
+      const q = artist ? `${artist} ${cleanTitle} mix` : `${cleanTitle} mix`;
+      void (async () => {
+        const matches = await resolveYouTubeMatches(q, artist || undefined);
+        const nextMatch = matches.find((m) => m.videoId && m.videoId !== seedId);
+        if (nextMatch) {
+          const similarTrack: MediaTrack = {
+            id: uid('yt'),
+            title: nextMatch.title,
+            artist: nextMatch.channel || artist || 'YouTube',
+            source: 'youtube',
+            url: `https://youtube.com{nextMatch.videoId}`,
+            providerId: nextMatch.videoId,
+            thumbnail: `https://ytimg.com{nextMatch.videoId}/hqdefault.jpg`,
+            duration: nextMatch.duration,
+            addedAt: Date.now(),
+            downloadable: false,
+            accentHue: currentTrack.accentHue,
+          };
+          setQueue((prev) => [...prev, similarTrack]);
+          playTrack(similarTrack);
+          return;
+        }
+        if (settings.autoPlayNext && queue.length > 0) handleNext();
+      })();
+      return;
     }
     if (settings.autoPlayNext && queue.length > 0) {
       handleNext();

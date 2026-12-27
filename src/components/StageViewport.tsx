@@ -232,7 +232,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     const hasValidId = isPlaylist ? Boolean(playlistId) : Boolean(track?.providerId);
 
     if (!track || !isYouTube || !hasValidId) {
-      if (ytPlayerRef.current) {
+      const keepYt = track?.source === 'youtube' && !track?.playlistId; if (!keepYt && ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
@@ -659,7 +659,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
     return () => {
       cancelled = true;
       window.clearInterval(pollTimer);
-      if (ytPlayerRef.current) {
+      const keepYt = track?.source === 'youtube' && !track?.playlistId; if (!keepYt && ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
         } catch {
