@@ -219,6 +219,32 @@ export async function resolveYouTubeMatch(query: string, artist?: string): Promi
   return all[0] ?? null;
 }
 
+const SPOTIFY_CACHE_KEY = 'Zema_spotify_yt_cache_v1';
+
+function readSpotifyCache(): Record<string, ResolvedYouTube[]> {
+  try {
+    const raw = localStorage.getItem(SPOTIFY_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, ResolvedYouTube[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSpotifyCache(trackId: string, matches: ResolvedYouTube[]): void {
+  if (matches.length === 0) return;
+  try {
+    const cache = readSpotifyCache();
+    cache[trackId] = matches;
+    const keys = Object.keys(cache);
+    if (keys.length > 250) {
+      delete cache[keys[0]];
+    }
+    localStorage.setItem(SPOTIFY_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 /* ---------------------------------------------------------------- Track builders */
 
 export function buildSpotifyEmbedTrack(ref: SpotifyRef, meta: SpotifyOEmbed | null, note?: string): MediaTrack {
