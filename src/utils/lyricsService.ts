@@ -32,6 +32,7 @@ export function cleanTitle(raw: string): string {
   t = t.replace(/\s+(ft\.?|feat\.?|featuring)\s+.*$/i, ' ');
   // dangling words
   t = t.replace(/\b(official\s+(music\s+)?video|official\s+audio|lyric\s+video|lyrics?|audio)\b/gi, ' ');
+  t = t.replace(/\b(new\s+)?ethiopian\s+music(\s+20\d{2})?\b/gi, ' ').replace(/\b20\d{2}\b/g, ' ');
   t = t.replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '');
   return t.trim();
 }
@@ -163,8 +164,19 @@ export async function fetchLyrics(query: LyricsQuery, outerSignal?: AbortSignal)
       }
     }
 
-    // Cache definitive answers only (don't cache network failures)
-    cache.set(key, result);
+    if (result.status === 'none' && track.length >= 2) {
+      const byTrack = await getJson<LrclibRecord[]>(`${API}/search?track_name=${encodeURIComponent(track)}`, ctrl.signal).catch(
+        () => null
+      );
+      if (Array.isArray(byTrack) && byTrack.length > 0) {
+        const hitRec = byTrack.find((r) => r.syncedLyrics) || byTrack.find((r) => r.plainLyrics);
+        if (hitRec) result = toResult(hitRec);
+      }
+    }
+
+    if (result.status !== 'none') {
+      cache.set(key, result);
+    }
     return result;
   } catch {
     return NONE;
