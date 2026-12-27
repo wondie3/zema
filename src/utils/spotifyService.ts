@@ -111,7 +111,6 @@ async function searchYouTubeDataApi(query: string, key: string): Promise<Resolve
     part: 'snippet',
     type: 'video',
     videoEmbeddable: 'true',
-    videoCategoryId: '10',
     maxResults: '8',
     q: query,
     key,
