@@ -478,7 +478,6 @@ export function App() {
     playTrack,
     pushToast,
   ]);
-  }, [pushToast]);
 
   const handleCycleRepeat = useCallback(() => {
     const order: RepeatMode[] = ['off', 'all', 'one'];
