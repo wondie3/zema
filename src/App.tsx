@@ -43,8 +43,7 @@ import type {
   ViewMode,
 } from './types/media';
 import { getDemoTracks } from './utils/demoTracks';
-import { parseSpotifyInput, resolveSpotifyTrack,
-  resolveYouTubeMatches, toSpotifyEmbedFallback } from './utils/spotifyService';
+import { parseSpotifyInput, resolveSpotifyTrack, resolveYouTubeMatches, toSpotifyEmbedFallback } from './utils/spotifyService';
 import { formatTime, parseTimeParam, sanitizeFilename, uid } from './utils/format';
 import {
   buildShareUrl,
@@ -141,7 +140,9 @@ export function App() {
     saveTheme(theme);
   }, [theme]);
 
-  // Handle OS "Open with Zema" file launches via PWA File Handling API
+  const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
+  const playedVideoIdsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     const lq = (window as unknown as { launchQueue?: { setConsumer: (cb: (params: { files?: Array<{ getFile: () => Promise<File> }> }) => void) => void } }).launchQueue;
     if (!lq) return;
@@ -153,9 +154,6 @@ export function App() {
       handleLocalFiles(dt.files);
     });
   }, []);
-
-  const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
-  const playedVideoIdsRef = useRef<Set<string>>(new Set());
 
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
@@ -420,48 +418,33 @@ export function App() {
       engineRef.current?.play();
       return;
     }
-    const isUserPlaylist =
-      currentTrack?.source === 'youtube-playlist' &&
-      Boolean(currentTrack.playlistId) &&
-      !currentTrack.playlistId!.startsWith('RD');
-    if (settings.autoplaySimilar && currentTrack && !isUserPlaylist && settings.repeat !== 'all' && !settings.shuffle) {
+    // Autoplay Similar: when the last queued track ends, continue with this song's YouTube Radio Mix
+    if (settings.autoplaySimilar && currentTrack && settings.repeat !== 'all' && !settings.shuffle) {
+      const idx = queue.findIndex((t) => t.id === currentTrack.id);
+      const atEnd = queue.length === 0 || idx === -1 || idx >= queue.length - 1;
+      const isYt = currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist';
       const seedId =
-        lastSyncedVideoIdRef.current ||
-        currentTrack.providerId ||
-        parseMediaInput(currentTrack.url)?.providerId;
-      if (seedId) playedVideoIdsRef.current.add(seedId);
-      const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
-      const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
-      const q = artist ? `${artist} ${cleanTitle}` : cleanTitle;
-      void (async () => {
-        const matches = await resolveYouTubeMatches(q, artist || undefined);
-        const fresh = matches.filter((m) => m.videoId && !playedVideoIdsRef.current.has(m.videoId));
-        const nextMatch = fresh[0] || matches.find((m) => m.videoId && m.videoId !== seedId);
-        if (nextMatch) {
-          playedVideoIdsRef.current.add(nextMatch.videoId);
-          const similarTrack: MediaTrack = {
-            id: uid('yt'),
-            title: nextMatch.title,
-            artist: nextMatch.channel || artist || 'YouTube',
-            source: 'youtube',
-            url: `https://youtube.com{nextMatch.videoId}`,
-            providerId: nextMatch.videoId,
-            thumbnail: `https://ytimg.com{nextMatch.videoId}/hqdefault.jpg`,
-            duration: nextMatch.duration,
-            fallbackVideoIds: fresh.slice(1).map((m) => m.videoId),
-            addedAt: Date.now(),
-            downloadable: false,
-            accentHue: currentTrack.accentHue,
-          };
-          setQueue((prev) => [...prev, similarTrack]);
-          playTrack(similarTrack);
-          return;
-        }
-        if (settings.autoPlayNext && queue.length > 0) {
-          handleNext();
-        }
-      })();
-      return;
+        (isYt ? lastSyncedVideoIdRef.current : undefined) ||
+        (currentTrack.source === 'youtube' ? currentTrack.providerId : undefined);
+      if (atEnd && isYt && seedId) {
+        const radio: MediaTrack = {
+          id: uid('yt'),
+          title: 'Radio Mix',
+          artist: 'YouTube Mix',
+          source: 'youtube',
+          url: `https://www.youtube.com/watch?v=${seedId}&list=RD${seedId}`,
+          providerId: seedId,
+          playlistId: `RD${seedId}`,
+          thumbnail: currentTrack.thumbnail,
+          addedAt: Date.now(),
+          downloadable: false,
+          accentHue: currentTrack.accentHue,
+        };
+        setQueue((prev) => [...prev, radio]);
+        playTrack(radio);
+        pushToast('Autoplay Similar: starting Radio Mix', 'info');
+        return;
+      }
     }
     if (settings.autoPlayNext && queue.length > 0) {
       handleNext();
@@ -478,6 +461,49 @@ export function App() {
     playTrack,
     pushToast,
   ]);
+
+  const handlePlayPause = useCallback(() => {
+    if (!currentTrack || !engineRef.current?.supportsExternalControl) return;
+    if (isPlaying) engineRef.current.pause();
+    else engineRef.current.play();
+  }, [currentTrack, isPlaying]);
+
+  const handleStop = useCallback(() => {
+    if (!currentTrack || !engineRef.current?.supportsExternalControl) return;
+    engineRef.current.stop();
+  }, [currentTrack]);
+
+  const handleJump = useCallback(
+    (delta: number) => {
+      if (!engineRef.current?.supportsExternalControl) return;
+      const target = Math.max(0, Math.min(duration || Number.MAX_SAFE_INTEGER, currentTime + delta));
+      engineRef.current.seekTo(target);
+    },
+    [currentTime, duration]
+  );
+
+  const handleSeek = useCallback((time: number) => {
+    engineRef.current?.seekTo(time);
+    setCurrentTime(time);
+  }, []);
+
+  const handleVolumeChange = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, vol));
+    setSettings((prev) => ({ ...prev, volume: clamped, muted: clamped === 0 }));
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setSettings((prev) => ({ ...prev, muted: !prev.muted }));
+  }, []);
+
+  const handleCycleSpeed = useCallback(() => {
+    setSettings((prev) => {
+      const idx = SPEED_OPTIONS.indexOf(prev.playbackRate);
+      const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+      pushToast(`Playback speed: ${next}x`, 'info');
+      return { ...prev, playbackRate: next };
+    });
+  }, [pushToast]);
 
   const handleCycleRepeat = useCallback(() => {
     const order: RepeatMode[] = ['off', 'all', 'one'];
@@ -1058,12 +1084,6 @@ export function App() {
             />
             {actionsNode && <div className="stage-footer">{actionsNode}</div>}
           </div>
-                    {/* Mobile-only Background Play Tip */}
-          {currentTrack && (currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist') && (
-            <div className="mobile-bg-tip" role="note">
-              <span>?? <strong>Background play on phone:</strong> Tap <em>Show Video</em> for floating mini-player, or enable <strong>Desktop site</strong> in Chrome&apos;s <code>?</code> menu before switching apps.</span>
-            </div>
-          )}
           {/* Mobile-only View & Smart Controls Strip */}
           {currentTrack && (
             <div className="now-playing-card mobile-only-strip">
