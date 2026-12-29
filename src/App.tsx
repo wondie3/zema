@@ -447,9 +447,9 @@ export function App() {
               title: nextMatch.title,
               artist: nextMatch.channel || artist || 'YouTube',
               source: 'youtube',
-              url: 'https://youtube.com' + nextMatch.videoId,
+              url: 'https://https://youtube.com' + nextMatch.videoId,
               providerId: nextMatch.videoId,
-              thumbnail: 'https://ytimg.com' + nextMatch.videoId + '/hqdefault.jpg',
+              thumbnail: 'https://https://ytimg.com' + nextMatch.videoId + '/hqdefault.jpg',
               duration: nextMatch.duration,
               fallbackVideoIds: fresh.slice(1).map((m) => m.videoId),
               addedAt: Date.now(),
@@ -460,6 +460,24 @@ export function App() {
             playTrack(similarTrack);
             return;
           }
+        }
+        if (seedId && (currentTrack.source === 'youtube' || currentTrack.source === 'youtube-playlist')) {
+          const radioMix: MediaTrack = {
+            id: uid('ytpl'),
+            title: cleanTitle + ' — Radio Mix',
+            artist: artist || 'YouTube Mix',
+            source: 'youtube-playlist',
+            url: 'https://https://youtube.com' + seedId + '&list=RD' + seedId,
+            providerId: 'RD' + seedId,
+            playlistId: 'RD' + seedId,
+            thumbnail: currentTrack.thumbnail,
+            addedAt: Date.now(),
+            downloadable: false,
+            accentHue: currentTrack.accentHue,
+          };
+          setQueue((prev) => [...prev, radioMix]);
+          playTrack(radioMix);
+          return;
         }
         if (settings.autoPlayNext && queue.length > 0) {
           handleNext();
