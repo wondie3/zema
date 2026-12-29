@@ -30,7 +30,7 @@ export const AudioStage: React.FC<AudioStageProps> = ({
   error,
   onSeek,
 }) => {
-  const lyricsEnabled = track.source !== 'vimeo' && track.source !== 'soundcloud' && track.source !== 'youtube-playlist';
+  const lyricsEnabled = track.source !== 'vimeo' && track.source !== 'soundcloud' ;
   const { loading, result } = useLyrics(
     track.id + (track.providerId || ''),
     track.title,
