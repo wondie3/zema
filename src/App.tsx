@@ -427,35 +427,39 @@ export function App() {
         lastSyncedVideoIdRef.current ||
         currentTrack.providerId ||
         parseMediaInput(currentTrack.url)?.providerId;
-            if (seedId) playedVideoIdsRef.current.add(seedId);
+                  if (seedId) playedVideoIdsRef.current.add(seedId);
       const rawArtist = currentTrack.artist || '';
       const isGenericArtist = /^(unknown artist|release\s*-\s*topic|various artists|youtube|spotify)$/i.test(rawArtist.trim());
       const artist = isGenericArtist ? '' : rawArtist.replace(/\s*-\s*topic$/i, '').trim();
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
-      const q = artist ? `${artist} mix` : `${cleanTitle} mix`;
+      const queries = artist
+        ? [artist + ' songs', artist + ' ' + cleanTitle, cleanTitle]
+        : [cleanTitle + ' songs', cleanTitle];
       void (async () => {
-        const matches = await resolveYouTubeMatches(q, artist || undefined);
-        const fresh = matches.filter((m) => m.videoId && !playedVideoIdsRef.current.has(m.videoId));
-        const nextMatch = fresh[0] || matches.find((m) => m.videoId && m.videoId !== seedId);
-        if (nextMatch) {
-          playedVideoIdsRef.current.add(nextMatch.videoId);
-          const similarTrack: MediaTrack = {
-            id: uid('yt'),
-            title: nextMatch.title,
-            artist: nextMatch.channel || artist || 'YouTube',
-            source: 'youtube',
-            url: `https://youtube.com{nextMatch.videoId}`,
-            providerId: nextMatch.videoId,
-            thumbnail: `https://ytimg.com{nextMatch.videoId}/hqdefault.jpg`,
-            duration: nextMatch.duration,
-            fallbackVideoIds: fresh.slice(1).map((m) => m.videoId),
-            addedAt: Date.now(),
-            downloadable: false,
-            accentHue: currentTrack.accentHue,
-          };
-          setQueue((prev) => [...prev, similarTrack]);
-          playTrack(similarTrack);
-          return;
+        for (const q of queries) {
+          const matches = await resolveYouTubeMatches(q);
+          const fresh = matches.filter((m) => m.videoId && !playedVideoIdsRef.current.has(m.videoId));
+          const nextMatch = fresh[0] || matches.find((m) => m.videoId && m.videoId !== seedId);
+          if (nextMatch) {
+            playedVideoIdsRef.current.add(nextMatch.videoId);
+            const similarTrack: MediaTrack = {
+              id: uid('yt'),
+              title: nextMatch.title,
+              artist: nextMatch.channel || artist || 'YouTube',
+              source: 'youtube',
+              url: 'https://youtube.com' + nextMatch.videoId,
+              providerId: nextMatch.videoId,
+              thumbnail: 'https://ytimg.com' + nextMatch.videoId + '/hqdefault.jpg',
+              duration: nextMatch.duration,
+              fallbackVideoIds: fresh.slice(1).map((m) => m.videoId),
+              addedAt: Date.now(),
+              downloadable: false,
+              accentHue: currentTrack.accentHue,
+            };
+            setQueue((prev) => [...prev, similarTrack]);
+            playTrack(similarTrack);
+            return;
+          }
         }
         if (settings.autoPlayNext && queue.length > 0) {
           handleNext();
