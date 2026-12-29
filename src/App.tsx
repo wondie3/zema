@@ -430,7 +430,7 @@ export function App() {
       if (seedId) playedVideoIdsRef.current.add(seedId);
       const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
-      const q = artist ? `${artist} ${cleanTitle}` : cleanTitle;
+      const q = artist ? `${artist} mix` : `${cleanTitle} mix`;
       void (async () => {
         const matches = await resolveYouTubeMatches(q, artist || undefined);
         const fresh = matches.filter((m) => m.videoId && !playedVideoIdsRef.current.has(m.videoId));
