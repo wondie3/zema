@@ -155,6 +155,7 @@ export function App() {
   }, []);
 
   const lastSyncedVideoIdRef = useRef<string | undefined>(undefined);
+  const playedVideoIdsRef = useRef<Set<string>>(new Set());
 
   const enrichTrackMetadata = useCallback(async (track: MediaTrack) => {
     if (track.source !== 'youtube' && track.source !== 'vimeo' && track.source !== 'soundcloud') return;
@@ -419,16 +420,25 @@ export function App() {
       engineRef.current?.play();
       return;
     }
-    const isUserPlaylist = currentTrack?.source === 'youtube-playlist' && Boolean(currentTrack.playlistId) && !currentTrack.playlistId!.startsWith('RD');
+    const isUserPlaylist =
+      currentTrack?.source === 'youtube-playlist' &&
+      Boolean(currentTrack.playlistId) &&
+      !currentTrack.playlistId!.startsWith('RD');
     if (settings.autoplaySimilar && currentTrack && !isUserPlaylist && settings.repeat !== 'all' && !settings.shuffle) {
-      const seedId = lastSyncedVideoIdRef.current || currentTrack.providerId || parseMediaInput(currentTrack.url)?.providerId;
+      const seedId =
+        lastSyncedVideoIdRef.current ||
+        currentTrack.providerId ||
+        parseMediaInput(currentTrack.url)?.providerId;
+      if (seedId) playedVideoIdsRef.current.add(seedId);
       const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
-      const q = artist ? `${artist} ${cleanTitle} mix` : `${cleanTitle} mix`;
+      const q = artist ? `${artist} ${cleanTitle}` : cleanTitle;
       void (async () => {
         const matches = await resolveYouTubeMatches(q, artist || undefined);
-        const nextMatch = matches.find((m) => m.videoId && m.videoId !== seedId);
+        const fresh = matches.filter((m) => m.videoId && !playedVideoIdsRef.current.has(m.videoId));
+        const nextMatch = fresh[0] || matches.find((m) => m.videoId && m.videoId !== seedId);
         if (nextMatch) {
+          playedVideoIdsRef.current.add(nextMatch.videoId);
           const similarTrack: MediaTrack = {
             id: uid('yt'),
             title: nextMatch.title,
@@ -438,6 +448,7 @@ export function App() {
             providerId: nextMatch.videoId,
             thumbnail: `https://ytimg.com{nextMatch.videoId}/hqdefault.jpg`,
             duration: nextMatch.duration,
+            fallbackVideoIds: fresh.slice(1).map((m) => m.videoId),
             addedAt: Date.now(),
             downloadable: false,
             accentHue: currentTrack.accentHue,
@@ -446,7 +457,9 @@ export function App() {
           playTrack(similarTrack);
           return;
         }
-        if (settings.autoPlayNext && queue.length > 0) handleNext();
+        if (settings.autoPlayNext && queue.length > 0) {
+          handleNext();
+        }
       })();
       return;
     }
@@ -465,48 +478,6 @@ export function App() {
     playTrack,
     pushToast,
   ]);
-
-  const handlePlayPause = useCallback(() => {
-    if (!currentTrack || !engineRef.current?.supportsExternalControl) return;
-    if (isPlaying) engineRef.current.pause();
-    else engineRef.current.play();
-  }, [currentTrack, isPlaying]);
-
-  const handleStop = useCallback(() => {
-    if (!currentTrack || !engineRef.current?.supportsExternalControl) return;
-    engineRef.current.stop();
-  }, [currentTrack]);
-
-  const handleJump = useCallback(
-    (delta: number) => {
-      if (!engineRef.current?.supportsExternalControl) return;
-      const target = Math.max(0, Math.min(duration || Number.MAX_SAFE_INTEGER, currentTime + delta));
-      engineRef.current.seekTo(target);
-    },
-    [currentTime, duration]
-  );
-
-  const handleSeek = useCallback((time: number) => {
-    engineRef.current?.seekTo(time);
-    setCurrentTime(time);
-  }, []);
-
-  const handleVolumeChange = useCallback((vol: number) => {
-    const clamped = Math.max(0, Math.min(1, vol));
-    setSettings((prev) => ({ ...prev, volume: clamped, muted: clamped === 0 }));
-  }, []);
-
-  const handleToggleMute = useCallback(() => {
-    setSettings((prev) => ({ ...prev, muted: !prev.muted }));
-  }, []);
-
-  const handleCycleSpeed = useCallback(() => {
-    setSettings((prev) => {
-      const idx = SPEED_OPTIONS.indexOf(prev.playbackRate);
-      const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
-      pushToast(`Playback speed: ${next}x`, 'info');
-      return { ...prev, playbackRate: next };
-    });
   }, [pushToast]);
 
   const handleCycleRepeat = useCallback(() => {
