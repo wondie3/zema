@@ -427,8 +427,10 @@ export function App() {
         lastSyncedVideoIdRef.current ||
         currentTrack.providerId ||
         parseMediaInput(currentTrack.url)?.providerId;
-      if (seedId) playedVideoIdsRef.current.add(seedId);
-      const artist = currentTrack.artist && currentTrack.artist !== 'Unknown artist' ? currentTrack.artist : '';
+            if (seedId) playedVideoIdsRef.current.add(seedId);
+      const rawArtist = currentTrack.artist || '';
+      const isGenericArtist = /^(unknown artist|release\s*-\s*topic|various artists|youtube|spotify)$/i.test(rawArtist.trim());
+      const artist = isGenericArtist ? '' : rawArtist.replace(/\s*-\s*topic$/i, '').trim();
       const cleanTitle = currentTrack.title.replace(/\(official.*?\)|\[official.*?\]/gi, '').trim();
       const q = artist ? `${artist} mix` : `${cleanTitle} mix`;
       void (async () => {
