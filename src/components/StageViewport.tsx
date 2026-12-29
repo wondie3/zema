@@ -572,7 +572,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
             }
 
             const msg = describeYouTubeError(ev.data);
-            if (track?.resolvedFromSpotify && track.spotifyEmbedUrl && callbacksRef.current.onPlaybackFailed) {
+            if (((track?.fallbackVideoIds && track.fallbackVideoIds.length > 0) || (track?.resolvedFromSpotify && track.spotifyEmbedUrl)) && callbacksRef.current.onPlaybackFailed) {
               callbacksRef.current.onPlaybackFailed(track);
               return;
             }
@@ -649,7 +649,7 @@ export const StageViewport: React.FC<StageViewportProps> = ({
         setYtLoading(false);
         console.error('YouTube IFrame Player API initialization failed:', err);
         const msg = 'Could not connect to YouTube Player API. Check your internet connection or ad blocker.';
-        if (track?.resolvedFromSpotify && track.spotifyEmbedUrl && callbacksRef.current.onPlaybackFailed) {
+        if (((track?.fallbackVideoIds && track.fallbackVideoIds.length > 0) || (track?.resolvedFromSpotify && track.spotifyEmbedUrl)) && callbacksRef.current.onPlaybackFailed) {
           callbacksRef.current.onPlaybackFailed(track);
           return;
         }
